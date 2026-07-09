@@ -1,0 +1,388 @@
+<title>Inkoopbewijs — Yacoubi</title>
+<style>
+  :root{
+    --navy:#1b2a3f;
+    --red:#d23146;
+    --ink:#1f2733;
+    --muted:#727c8a;
+    --line:#c9d0da;
+    --row:#f4f6f9;
+    --paper:#ffffff;
+    --field:#fbfcfd;
+    --focus:#e8692a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:#e7eaef;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;
+    line-height:1.4;
+    padding:16px 12px 120px;
+  }
+  .sheet{
+    max-width:720px;
+    margin:0 auto;
+    background:var(--paper);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 6px 28px rgba(20,30,50,.14);
+  }
+
+  /* Header */
+  .head{
+    background:var(--navy);
+    color:#fff;
+    padding:22px 22px 20px;
+  }
+  .head h1{
+    margin:0;
+    font-size:28px;
+    letter-spacing:.06em;
+    font-weight:800;
+  }
+  .head p{
+    margin:4px 0 0;
+    font-size:12.5px;
+    color:#aeb9c9;
+    letter-spacing:.01em;
+  }
+
+  .body{padding:8px 22px 26px}
+
+  /* Section headers */
+  .sec{margin-top:22px}
+  .sec > h2{
+    margin:0 0 2px;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .rule{height:2px;background:var(--red);border-radius:2px;margin-bottom:12px}
+
+  /* Field rows */
+  .field{display:flex;align-items:baseline;gap:10px;padding:5px 0}
+  .field > label{
+    flex:0 0 auto;
+    min-width:118px;
+    color:var(--ink);
+    font-size:14px;
+  }
+  input,textarea{
+    font:inherit;
+    color:var(--ink);
+    border:none;
+    background:var(--field);
+    border-bottom:1px dotted var(--line);
+    padding:6px 8px;
+    width:100%;
+    border-radius:4px 4px 0 0;
+    outline:none;
+  }
+  input:focus,textarea:focus{
+    background:#fff5ee;
+    border-bottom-color:var(--focus);
+  }
+  input::placeholder{color:#b6bdc8}
+
+  /* Date triple */
+  .daterow{display:flex;align-items:center;gap:8px}
+  .daterow label{min-width:60px}
+  .dbox{display:flex;gap:6px}
+  .dbox input{width:56px;text-align:center}
+  .dbox input.yr{width:74px}
+
+  /* Buyer block */
+  .buyer{
+    border:1px solid var(--line);
+    background:#fafbfc;
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .buyer .nm{font-weight:700;font-size:15px}
+  .buyer .ln{color:var(--muted);font-size:13.5px;margin-top:3px}
+
+  /* Products table */
+  .tbl{width:100%;border-collapse:collapse;font-size:14px}
+  .tbl thead th{
+    background:var(--navy);
+    color:#fff;
+    font-weight:600;
+    font-size:12.5px;
+    text-align:left;
+    padding:9px 8px;
+  }
+  .tbl thead th.num{width:34px;text-align:center}
+  .tbl thead th.pr{width:96px;text-align:right}
+  .tbl tbody td{padding:0;border-bottom:1px solid #edf0f4}
+  .tbl tbody tr:nth-child(even) td{background:var(--row)}
+  .tbl .idx{text-align:center;color:var(--muted);font-size:13px;width:34px}
+  .tbl td input{background:transparent;border:none;border-radius:0;padding:11px 8px}
+  .tbl td input:focus{background:#fff5ee}
+  .tbl td.prc input{text-align:right;font-variant-numeric:tabular-nums}
+  .totalrow{
+    background:var(--navy);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:10px;
+    padding:11px 8px;
+    font-weight:700;
+    font-size:14px;
+  }
+  #total{min-width:90px;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* Declaration */
+  .declare{display:flex;gap:12px;align-items:flex-start;padding:4px 0}
+  .declare input[type=checkbox]{
+    width:22px;height:22px;flex:0 0 auto;margin-top:2px;
+    accent-color:var(--red);border-bottom:none;background:none;
+  }
+  .declare p{margin:0;font-size:12.5px;color:#3b4552;line-height:1.5}
+
+  /* Footer sign row */
+  .signgrid{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px}
+  .signcol{flex:1 1 240px;min-width:220px}
+  .siglabel{font-size:13px;color:var(--muted);margin-bottom:4px}
+  .fixedname{font-size:14px;padding:6px 2px;font-weight:600}
+  .padwrap{border:1px solid var(--line);border-radius:8px;background:#fff;position:relative}
+  canvas#sig{display:block;width:100%;height:120px;border-radius:8px;touch-action:none}
+  .clearsig{
+    position:absolute;top:6px;right:8px;
+    font-size:11.5px;color:var(--muted);
+    background:#fff;border:1px solid var(--line);border-radius:20px;
+    padding:2px 10px;cursor:pointer;
+  }
+
+  .foot{
+    background:var(--navy);
+    color:#93a0b3;
+    text-align:center;
+    font-size:11.5px;
+    padding:12px 18px;
+    letter-spacing:.01em;
+  }
+
+  /* Action bar */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(8px);
+    border-top:1px solid #d6dbe3;
+    display:flex;gap:10px;justify-content:center;
+    padding:12px;
+  }
+  .bar button{
+    font:inherit;font-weight:600;font-size:15px;
+    border:none;border-radius:10px;padding:13px 20px;cursor:pointer;
+  }
+  .btn-pdf{background:var(--focus);color:#fff;flex:1 1 auto;max-width:320px}
+  .btn-pdf:active{background:#cf5a1f}
+  .btn-clear{background:#eef1f5;color:#40495a}
+  .hint{max-width:720px;margin:10px auto 0;text-align:center;font-size:12px;color:#6c7686}
+
+  /* ---------- PRINT ---------- */
+  @page{size:A4;margin:12mm}
+  @media print{
+    body{background:#fff;padding:0;font-size:12px}
+    .sheet{box-shadow:none;border-radius:0;max-width:none}
+    .bar,.hint,.clearsig{display:none !important}
+    input,textarea{background:none !important;border-bottom:1px solid #333;border-radius:0}
+    .tbl td input{border-bottom:none}
+    .head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .tbl thead th,.totalrow,.foot,.head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .rule{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+
+<div class="sheet">
+  <div class="head">
+    <h1>INKOOPBEWIJS</h1>
+    <p>Herkomstverklaring voor tweedehands goederen verworven binnen de EU</p>
+  </div>
+
+  <div class="body">
+
+    <!-- Aankoopdatum -->
+    <div class="sec">
+      <h2>Aankoopdatum</h2>
+      <div class="rule"></div>
+      <div class="daterow">
+        <label>Datum:</label>
+        <div class="dbox">
+          <input inputmode="numeric" maxlength="2" placeholder="DD" id="d_dd">
+          <input inputmode="numeric" maxlength="2" placeholder="MM" id="d_mm">
+          <input class="yr" inputmode="numeric" maxlength="4" placeholder="JJJJ" id="d_yy">
+        </div>
+      </div>
+    </div>
+
+    <!-- Verkoper -->
+    <div class="sec">
+      <h2>Gegevens verkoper (oorspronkelijke verkoper)</h2>
+      <div class="rule"></div>
+      <div class="field"><label>Naam:</label><input id="v_naam"></div>
+      <div class="field"><label>Adres:</label><input id="v_adres"></div>
+      <div class="field"><label>Postcode / Plaats:</label><input id="v_plaats"></div>
+      <div class="field"><label>Land (EU):</label><input id="v_land"></div>
+      <div class="field"><label>E-mail / Telefoon:</label><input id="v_contact"></div>
+    </div>
+
+    <!-- Koper -->
+    <div class="sec">
+      <h2>Koper / declarant</h2>
+      <div class="rule"></div>
+      <div class="buyer">
+        <div class="nm">Adel Yacoubi</div>
+        <div class="ln">Cinemadreef 66, 1325EM Almere, Nederland</div>
+        <div class="ln">ad.yacoubi@hotmail.com&nbsp;&nbsp;|&nbsp;&nbsp;06 38621810</div>
+      </div>
+    </div>
+
+    <!-- Producten -->
+    <div class="sec">
+      <h2>Producten</h2>
+      <div class="rule"></div>
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="num">#</th>
+            <th>Product / Omschrijving</th>
+            <th>Serienummer</th>
+            <th class="pr">Prijs (€)</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="totalrow">Totaal:&nbsp;€ <span id="total">0,00</span></div>
+    </div>
+
+    <!-- Verklaring -->
+    <div class="sec">
+      <h2>Verklaring</h2>
+      <div class="rule"></div>
+      <div class="declare">
+        <input type="checkbox" id="akkoord">
+        <p>Ik verklaar dat alle vermelde producten rechtmatig zijn verworven binnen de Europese Unie, niet gestolen of geleend zijn en niet bezwaard zijn met rechten van derden. Er is geen BTW-vooraftrek geclaimd door de verkoper of diens leverancier(s). Er zijn geen invoerrechten of BTW verschuldigd. Alle opgegeven specificaties, serienummers en omschrijvingen zijn juist en volledig. Ik verklaar dat deze verkoop op zichzelf staat en geen kunstmatig opgesplitst onderdeel vormt van één grotere verkoop of samenhangende reeks transacties. Betalingen boven € 3.000 worden niet contant voldaan.</p>
+      </div>
+    </div>
+
+    <!-- Ondertekening -->
+    <div class="signgrid">
+      <div class="signcol">
+        <div class="siglabel">Plaats</div>
+        <input id="plaats">
+        <div style="height:14px"></div>
+        <div class="siglabel">Naam</div>
+        <div class="fixedname">Adel Yacoubi</div>
+      </div>
+      <div class="signcol">
+        <div class="siglabel">Datum</div>
+        <div class="dbox">
+          <input inputmode="numeric" maxlength="2" placeholder="DD" id="s_dd">
+          <input inputmode="numeric" maxlength="2" placeholder="MM" id="s_mm">
+          <input class="yr" inputmode="numeric" maxlength="4" placeholder="JJJJ" id="s_yy">
+        </div>
+        <div style="height:14px"></div>
+        <div class="siglabel">Handtekening</div>
+        <div class="padwrap">
+          <button class="clearsig" type="button" id="clearSig">Wis</button>
+          <canvas id="sig"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">Dit document dient als bewijs van herkomst van producten die door de declarant binnen de EU zijn ingekocht.</div>
+</div>
+
+<p class="hint">Vul in, teken met je vinger en tik op <b>Download PDF</b>. Kies daarna <b>Bewaar in bestanden / Print naar PDF</b> en stuur ’m via WhatsApp.</p>
+
+<div class="bar">
+  <button class="btn-clear" id="btnClear" type="button">Wissen</button>
+  <button class="btn-pdf" id="btnPdf" type="button">Download PDF</button>
+</div>
+
+<script>
+  // Build 8 product rows
+  var rows = document.getElementById('rows');
+  for (var i = 1; i <= 8; i++){
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td class="idx">'+i+'</td>' +
+      '<td><input data-desc></td>' +
+      '<td><input data-serial></td>' +
+      '<td class="prc"><input inputmode="decimal" data-price placeholder=""></td>';
+    rows.appendChild(tr);
+  }
+
+  // Total calculation
+  var priceInputs = document.querySelectorAll('[data-price]');
+  var totalEl = document.getElementById('total');
+  function fmt(n){ return n.toLocaleString('nl-NL',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function recalc(){
+    var sum = 0;
+    priceInputs.forEach(function(inp){
+      var v = parseFloat((inp.value||'').replace(/\./g,'').replace(',','.'));
+      if(!isNaN(v)) sum += v;
+    });
+    totalEl.textContent = fmt(sum);
+  }
+  priceInputs.forEach(function(inp){ inp.addEventListener('input', recalc); });
+
+  // Auto-advance date fields
+  function link(a,b){
+    var A=document.getElementById(a), B=document.getElementById(b);
+    A.addEventListener('input',function(){ if(A.value.length>=A.maxLength) B.focus(); });
+  }
+  link('d_dd','d_mm'); link('d_mm','d_yy');
+  link('s_dd','s_mm'); link('s_mm','s_yy');
+
+  // Signature pad
+  var canvas = document.getElementById('sig');
+  var ctx = canvas.getContext('2d');
+  var drawing = false, has = false;
+  function sizeCanvas(){
+    var ratio = window.devicePixelRatio || 1;
+    var rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    ctx.lineWidth = 2; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#16233a';
+  }
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+  function pos(e){
+    var r = canvas.getBoundingClientRect();
+    var t = e.touches ? e.touches[0] : e;
+    return {x:t.clientX - r.left, y:t.clientY - r.top};
+  }
+  function start(e){ drawing=true; has=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); e.preventDefault(); }
+  function move(e){ if(!drawing) return; var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); e.preventDefault(); }
+  function end(){ drawing=false; }
+  canvas.addEventListener('mousedown',start); canvas.addEventListener('mousemove',move);
+  window.addEventListener('mouseup',end);
+  canvas.addEventListener('touchstart',start,{passive:false});
+  canvas.addEventListener('touchmove',move,{passive:false});
+  canvas.addEventListener('touchend',end);
+  document.getElementById('clearSig').addEventListener('click',function(){
+    ctx.clearRect(0,0,canvas.width,canvas.height); has=false;
+  });
+
+  // PDF (print)
+  document.getElementById('btnPdf').addEventListener('click',function(){ window.print(); });
+
+  // Clear everything
+  document.getElementById('btnClear').addEventListener('click',function(){
+    if(!confirm('Formulier leegmaken?')) return;
+    document.querySelectorAll('input').forEach(function(i){
+      if(i.type==='checkbox') i.checked=false; else i.value='';
+    });
+    ctx.clearRect(0,0,canvas.width,canvas.height); has=false;
+    recalc();
+    window.scrollTo(0,0);
+  });
+</script>
